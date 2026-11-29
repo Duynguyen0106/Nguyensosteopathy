@@ -92,7 +92,7 @@ export const metadata: Metadata = {
     images: [
       defaultOgImage,
       {
-        url: "/images/clinic-room.webp",
+        url: "/images/clinic-room-2026.webp",
         width: 1600,
         height: 1200,
         alt: "Treatment room at Nguyen's Osteopathic Clinic in Charlton",

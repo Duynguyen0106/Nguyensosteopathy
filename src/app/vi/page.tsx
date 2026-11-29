@@ -332,7 +332,7 @@ export default function VietnamesePage() {
           </div>
           <div className="relative aspect-[4/5] overflow-hidden md:aspect-[5/4]">
             <Image
-              src="/images/clinic-room.webp"
+              src="/images/clinic-room-2026.webp"
               alt="Không gian phòng khám Nguyen's Osteopathic Clinic tại Charlton"
               fill
               loading="lazy"

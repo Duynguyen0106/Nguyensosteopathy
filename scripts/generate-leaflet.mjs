@@ -73,12 +73,12 @@ function webpToJpegDataUri(inputPath, maxWidth) {
 let heroUri;
 try {
   heroUri = webpToJpegDataUri(
-    join(root, "public/images/clinic-room.webp"),
+    join(root, "public/images/clinic-room-2026.webp"),
     1800,
   );
 } catch {
   heroUri = `data:image/webp;base64,${readFileSync(
-    join(root, "public/images/clinic-room.webp"),
+    join(root, "public/images/clinic-room-2026.webp"),
   ).toString("base64")}`;
 }
 

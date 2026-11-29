@@ -33,7 +33,7 @@ try {
   const jpgBuf = execFileSync(
     "convert",
     [
-      join(root, "public/images/clinic-room.webp"),
+      join(root, "public/images/clinic-room-2026.webp"),
       "-resize",
       "2000x>",
       "-quality",
@@ -45,7 +45,7 @@ try {
   heroUri = `data:image/jpeg;base64,${jpgBuf.toString("base64")}`;
 } catch {
   heroUri = `data:image/webp;base64,${readFileSync(
-    join(root, "public/images/clinic-room.webp"),
+    join(root, "public/images/clinic-room-2026.webp"),
   ).toString("base64")}`;
 }
 

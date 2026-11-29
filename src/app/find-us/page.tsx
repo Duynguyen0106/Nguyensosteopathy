@@ -156,8 +156,8 @@ export default function FindUsPage() {
           </p>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             <Image
-              src="/images/clinic-room.webp"
-              alt="Overview of the osteopathy consultation and treatment room"
+              src="/images/clinic-room-2026.webp"
+              alt="Osteopath providing gentle cervical treatment in the Charlton clinic"
               width={800}
               height={600}
               sizes="(max-width: 768px) 100vw, 33vw"
@@ -167,26 +167,26 @@ export default function FindUsPage() {
               className="aspect-[4/3] w-full object-cover object-center"
             />
             <Image
-              src="/images/clinic-treatment.webp"
-              alt="Treatment table by the window with clinical certificates"
+              src="/images/clinic-treatment-2026.webp"
+              alt="Hands-on osteopathic treatment for the lower back and hip"
               width={800}
               height={1000}
               sizes="(max-width: 768px) 100vw, 33vw"
               loading="lazy"
               decoding="async"
               quality={75}
-              className="aspect-[4/3] w-full object-cover object-[center_20%]"
+              className="aspect-[4/3] w-full object-cover object-[center_40%]"
             />
             <Image
-              src="/images/clinic-desk.webp"
-              alt="Consultation desk and anatomical charts in the clinic"
+              src="/images/clinic-desk-2026.webp"
+              alt="Focused shockwave therapy applied to the heel in clinic"
               width={800}
               height={1000}
               sizes="(max-width: 768px) 100vw, 33vw"
               loading="lazy"
               decoding="async"
               quality={75}
-              className="aspect-[4/3] w-full object-cover object-[center_25%]"
+              className="aspect-[4/3] w-full object-cover object-[center_45%]"
             />
           </div>
         </div>

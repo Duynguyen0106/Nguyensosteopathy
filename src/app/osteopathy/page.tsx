@@ -240,7 +240,7 @@ export default function OsteopathyPage() {
           </div>
           <div className="relative aspect-[4/5] overflow-hidden bg-slate-200 lg:aspect-auto lg:min-h-[420px]">
             <Image
-              src="/images/austin-nguyen.webp"
+              src="/images/austin-nguyen-2026.webp"
               alt="Austin Duy Nguyen, GOsC-registered osteopath"
               fill
               sizes="(max-width: 1024px) 100vw, 40vw"

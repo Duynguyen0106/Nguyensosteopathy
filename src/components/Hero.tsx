@@ -3,7 +3,7 @@ import { ButtonLink } from "@/components/Button";
 import { bookHref } from "@/lib/seo-strategy";
 import { site } from "@/lib/site";
 
-const HERO_IMAGE = "/images/austin-nguyen.webp";
+const HERO_IMAGE = "/images/austin-nguyen-2026.webp";
 
 /**
  * First viewport: one composition — full-bleed image, brand as hero signal,

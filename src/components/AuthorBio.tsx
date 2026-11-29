@@ -18,7 +18,7 @@ export function AuthorBio({ className = "" }: AuthorBioProps) {
     >
       <div className="relative mx-auto h-24 w-24 shrink-0 overflow-hidden rounded-full ring-2 ring-white sm:mx-0">
         <Image
-          src="/images/austin-nguyen.webp"
+          src="/images/austin-nguyen-2026.webp"
           alt={`${site.practitioner.name}, ${site.practitioner.title}`}
           fill
           sizes="96px"

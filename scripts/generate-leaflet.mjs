@@ -85,7 +85,7 @@ try {
 let austinUri;
 try {
   austinUri = webpToJpegDataUri(
-    join(root, "public/images/austin-nguyen.webp"),
+    join(root, "public/images/austin-nguyen-2026.webp"),
     600,
   );
 } catch {

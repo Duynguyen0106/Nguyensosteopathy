@@ -34,7 +34,7 @@ export function buildClinicJsonLd() {
       `${site.websiteUrl}/images/clinic-room.webp`,
       `${site.websiteUrl}/images/clinic-treatment.webp`,
       `${site.websiteUrl}/images/clinic-desk.webp`,
-      `${site.websiteUrl}/images/austin-nguyen.webp`,
+      `${site.websiteUrl}/images/austin-nguyen-2026.webp`,
     ],
     logo: `${site.websiteUrl}/images/logo-mark.webp`,
     telephone: site.phoneE164,
@@ -131,7 +131,7 @@ export function buildPractitionerJsonLd() {
     description:
       "GOsC-registered osteopath (Reg. No. 12332), Master of Osteopathy (BCOM), CertHE Medical Sciences with Distinction (University of Westminster), Dip.Acu, shockwave-trained, and NASM Personal Fitness Trainer — practising at Nguyen's Osteopathic Clinic in Charlton. Builder of MSK Tutor and Treow Clinic.",
     url: `${site.websiteUrl}/about`,
-    image: `${site.websiteUrl}/images/austin-nguyen.webp`,
+    image: `${site.websiteUrl}/images/austin-nguyen-2026.webp`,
     telephone: site.phoneE164,
     email: site.email,
     sameAs: [

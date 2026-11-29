@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     url: "/about",
     images: [
       {
-        url: "/images/austin-nguyen.webp",
+        url: "/images/austin-nguyen-2026.webp",
         width: 1200,
         height: 1500,
         alt: "Austin Duy Nguyen, GOsC-registered osteopath",
@@ -68,7 +68,7 @@ export default function AboutPage() {
       {/* Hero — brand + story in one composition */}
       <section className="relative min-h-[88vh] overflow-hidden text-white">
         <Image
-          src="/images/austin-nguyen.webp"
+          src="/images/austin-nguyen-2026.webp"
           alt="Austin Duy Nguyen, GOsC-registered osteopath"
           fill
           priority

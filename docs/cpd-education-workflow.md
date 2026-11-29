@@ -40,11 +40,12 @@ Official scheme (see [GOsC CPD](https://www.osteopathy.org.uk/for-osteopaths/con
 
 ## Adding a CPD activity
 
-1. Add a published `EducationArticle` with `track: "cpd"`.
-2. Set `gosc: { opsThemes, suggestedHours, learningMode, activityKind, contributesTo, badgeLabel }`.
-3. Sections: learning content + how to log for GOsC + reflection prompts.
-4. Optional: `relatedCredentialId`, `relatedServiceSlug`, `pdfPath` under `public/education/cpd/`.
-5. Confirm the activity appears on the hub checklist for the right scheme elements.
+1. Optionally scaffold a typed stub: `npm run education:cpd-scaffold -- my-activity-slug`
+2. Paste the printed stub into [`src/lib/education.ts`](../src/lib/education.ts) as a published `EducationArticle` with `track: "cpd"`.
+3. Set `gosc: { opsThemes, suggestedHours, learningMode, activityKind, contributesTo, badgeLabel }`.
+4. Sections: learning content + how to log for GOsC + reflection prompts.
+5. Optional: `relatedCredentialId`, `relatedServiceSlug`, `pdfPath` under `public/education/cpd/`.
+6. Confirm the activity appears on the hub checklist for the right scheme elements (and that `npm run test:cpd` still passes).
 
 ## Do not
 

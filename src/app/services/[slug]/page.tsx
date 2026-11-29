@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/Button";
@@ -6,6 +7,7 @@ import { FaqAccordion } from "@/components/FaqAccordion";
 import { ServiceIcon } from "@/components/ServiceIcon";
 import { TopicClusterNav } from "@/components/TopicClusterNav";
 import { getConditionsForService } from "@/lib/conditions";
+import { getServiceFeatureImage } from "@/lib/service-images";
 import {
   getServiceWithPage,
   relatedServices,
@@ -88,6 +90,7 @@ export default async function ServiceDetailPage({ params }: Props) {
   const bookUrl = bookHref(serviceBookCampaign(service.slug));
   const clusterId = serviceClusterId(service.slug);
   const hasViTwin = viServiceTwins.has(service.slug);
+  const featureImage = getServiceFeatureImage(service.slug);
 
   /** Service-focused MedicalWebPage — clinic identity lives sitewide at /#clinic. */
   const serviceLd = {
@@ -206,6 +209,22 @@ export default async function ServiceDetailPage({ params }: Props) {
           </div>
         </div>
       </section>
+
+      {featureImage ? (
+        <section className="border-b border-slate-200 bg-white px-5 py-10 md:px-8 md:py-12">
+          <div className="mx-auto max-w-6xl">
+            <Image
+              src={featureImage.src}
+              alt={featureImage.alt}
+              width={1200}
+              height={900}
+              sizes="(max-width: 768px) 100vw, 960px"
+              className="aspect-[16/10] w-full object-cover object-center shadow-[0_20px_50px_rgba(11,44,69,0.1)]"
+              priority
+            />
+          </div>
+        </section>
+      ) : null}
 
       <div className="mx-auto grid max-w-6xl gap-8 px-5 py-16 md:grid-cols-[1.4fr_0.8fr] md:px-8 md:py-20">
         <div className="space-y-10 md:space-y-12">

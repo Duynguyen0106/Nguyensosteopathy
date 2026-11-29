@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ButtonLink } from "@/components/Button";
@@ -128,6 +129,22 @@ export default async function EducationTrackPage({ params }: Props) {
           </div>
         </div>
       </section>
+
+      {track.id === "acupuncture" ? (
+        <section className="border-b border-slate-200 bg-white px-5 py-10 md:px-8 md:py-12">
+          <div className="mx-auto max-w-6xl">
+            <Image
+              src="/images/clinic-acupuncture-2026.webp"
+              alt="Medical acupuncture treatment on the upper back at Nguyen's Osteopathic Clinic"
+              width={1200}
+              height={900}
+              sizes="(max-width: 768px) 100vw, 960px"
+              className="aspect-[16/10] w-full object-cover object-center shadow-[0_20px_50px_rgba(11,44,69,0.1)]"
+              priority
+            />
+          </div>
+        </section>
+      ) : null}
 
       <section className="mx-auto max-w-6xl px-5 py-10 md:px-8 md:py-12">
         <EducationAudienceBanner

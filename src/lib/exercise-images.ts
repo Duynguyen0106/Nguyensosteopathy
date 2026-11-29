@@ -27,8 +27,8 @@ export const exerciseImages: Record<string, ExerciseImage> = {
   },
   "calf-wall-stretch": {
     src: "/images/exercises/calf-wall-stretch.webp",
-    alt: "Athlete stretching the calf with the forefoot against a brick wall",
-    credit: "Photo via Pexels (#36429567)",
+    alt: "Person facing a wall with the back heel down and knee straight in a calf wall stretch",
+    credit: DEMO_CREDIT,
   },
   "chin-tuck": {
     src: "/images/exercises/chin-tuck.webp",
@@ -37,8 +37,8 @@ export const exerciseImages: Record<string, ExerciseImage> = {
   },
   "diaphragmatic-breathing": {
     src: "/images/exercises/diaphragmatic-breathing.webp",
-    alt: "Person lying calmly on a mat with eyes closed practising relaxed breathing",
-    credit: "Photo via Pexels (#6958060)",
+    alt: "Person lying on their back with one hand on the belly and one on the chest for diaphragmatic breathing",
+    credit: DEMO_CREDIT,
   },
   "glute-bridge": {
     src: "/images/exercises/glute-bridge.webp",
@@ -67,18 +67,18 @@ export const exerciseImages: Record<string, ExerciseImage> = {
   },
   "pelvic-tilts": {
     src: "/images/exercises/pelvic-tilts.webp",
-    alt: "Person lying on a yoga mat with knees bent — start position for pelvic tilts",
-    credit: "Photo via Pexels (#7592443)",
+    alt: "Person lying on their back with knees bent and feet flat — start position for pelvic tilts",
+    credit: DEMO_CREDIT,
   },
   "piriformis-figure-four": {
     src: "/images/exercises/piriformis-figure-four.webp",
-    alt: "Person lying on their back in a figure-four hip stretch",
+    alt: "Person lying on their back with one ankle crossed over the opposite thigh in a figure-four hip stretch",
     credit: DEMO_CREDIT,
   },
   "plantar-fascia-roll": {
     src: "/images/exercises/plantar-fascia-roll.webp",
-    alt: "Bare foot resting on a foam roller for plantar fascia / sole mobility",
-    credit: "Photo via Pexels (#20890283)",
+    alt: "Bare foot with the arch resting on a small ball for plantar fascia rolling",
+    credit: DEMO_CREDIT,
   },
   "quad-set-short-arc": {
     src: "/images/exercises/quad-set-short-arc.webp",
@@ -117,8 +117,8 @@ export const exerciseImages: Record<string, ExerciseImage> = {
   },
   "supine-marching": {
     src: "/images/exercises/supine-marching.webp",
-    alt: "Person on their back with one leg raised — similar to a controlled supine march",
-    credit: "Photo via Pexels (#5037400)",
+    alt: "Person lying on their back with knees bent and feet flat — start position for supine marching",
+    credit: DEMO_CREDIT,
   },
   "wall-angels": {
     src: "/images/exercises/wall-angels.webp",

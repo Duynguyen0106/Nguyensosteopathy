@@ -136,13 +136,29 @@ export default function VietnameseFindUsPage() {
             Không gian tư vấn và điều trị riêng trong nhà thuốc — nhân viên sẽ
             hướng dẫn sau khi bạn check-in ở quầy.
           </p>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Image
+              src="/images/clinic-consultation-2026.webp"
+              alt="Austin ghi nhận tư vấn bệnh nhân tại phòng khám Osteopathy Nguyễn"
+              width={1600}
+              height={900}
+              sizes="(max-width: 1024px) 50vw, 33vw"
+              className="aspect-[4/3] w-full object-cover object-[center_40%]"
+            />
+            <Image
+              src="/images/clinic-cranial-2026.webp"
+              alt="Điều trị osteopathy vùng đầu cổ nhẹ nhàng tại phòng khám"
+              width={1600}
+              height={900}
+              sizes="(max-width: 1024px) 50vw, 33vw"
+              className="aspect-[4/3] w-full object-cover object-[center_35%]"
+            />
             <Image
               src="/images/clinic-room-2026.webp"
               alt="Osteopath điều trị cổ nhẹ nhàng tại phòng khám Charlton"
               width={800}
               height={600}
-              sizes="(max-width: 1024px) 50vw, 25vw"
+              sizes="(max-width: 1024px) 50vw, 33vw"
               className="aspect-[4/3] w-full object-cover object-center"
             />
             <Image
@@ -150,7 +166,7 @@ export default function VietnameseFindUsPage() {
               alt="Điều trị osteopathy bằng tay cho vùng lưng dưới và hông"
               width={800}
               height={1000}
-              sizes="(max-width: 1024px) 50vw, 25vw"
+              sizes="(max-width: 1024px) 50vw, 33vw"
               className="aspect-[4/3] w-full object-cover object-[center_40%]"
             />
             <Image
@@ -158,7 +174,7 @@ export default function VietnameseFindUsPage() {
               alt="Liệu pháp sóng xung kích tập trung điều trị gót chân tại phòng khám"
               width={800}
               height={1000}
-              sizes="(max-width: 1024px) 50vw, 25vw"
+              sizes="(max-width: 1024px) 50vw, 33vw"
               className="aspect-[4/3] w-full object-cover object-[center_45%]"
             />
             <Image
@@ -166,7 +182,7 @@ export default function VietnameseFindUsPage() {
               alt="Châm cứu y khoa trên vùng lưng trên tại phòng khám"
               width={800}
               height={1000}
-              sizes="(max-width: 1024px) 50vw, 25vw"
+              sizes="(max-width: 1024px) 50vw, 33vw"
               className="aspect-[4/3] w-full object-cover object-[center_35%]"
             />
           </div>

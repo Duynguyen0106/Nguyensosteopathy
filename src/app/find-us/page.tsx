@@ -154,13 +154,35 @@ export default function FindUsPage() {
             Private consultation and treatment space inside the pharmacy — the
             room staff will direct you to after you check in at the counter.
           </p>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Image
+              src="/images/clinic-consultation-2026.webp"
+              alt="Austin taking a patient consultation history at Nguyen's Osteopathic Clinic"
+              width={1600}
+              height={900}
+              sizes="(max-width: 1024px) 50vw, 33vw"
+              loading="lazy"
+              decoding="async"
+              quality={75}
+              className="aspect-[4/3] w-full object-cover object-[center_40%]"
+            />
+            <Image
+              src="/images/clinic-cranial-2026.webp"
+              alt="Gentle cranial osteopathic treatment at Nguyen's Osteopathic Clinic"
+              width={1600}
+              height={900}
+              sizes="(max-width: 1024px) 50vw, 33vw"
+              loading="lazy"
+              decoding="async"
+              quality={75}
+              className="aspect-[4/3] w-full object-cover object-[center_35%]"
+            />
             <Image
               src="/images/clinic-room-2026.webp"
               alt="Osteopath providing gentle cervical treatment in the Charlton clinic"
               width={800}
               height={600}
-              sizes="(max-width: 1024px) 50vw, 25vw"
+              sizes="(max-width: 1024px) 50vw, 33vw"
               loading="lazy"
               decoding="async"
               quality={75}
@@ -171,7 +193,7 @@ export default function FindUsPage() {
               alt="Hands-on osteopathic treatment for the lower back and hip"
               width={800}
               height={1000}
-              sizes="(max-width: 1024px) 50vw, 25vw"
+              sizes="(max-width: 1024px) 50vw, 33vw"
               loading="lazy"
               decoding="async"
               quality={75}
@@ -182,7 +204,7 @@ export default function FindUsPage() {
               alt="Focused shockwave therapy applied to the heel in clinic"
               width={800}
               height={1000}
-              sizes="(max-width: 1024px) 50vw, 25vw"
+              sizes="(max-width: 1024px) 50vw, 33vw"
               loading="lazy"
               decoding="async"
               quality={75}
@@ -193,7 +215,7 @@ export default function FindUsPage() {
               alt="Medical acupuncture needles placed in the upper back in clinic"
               width={800}
               height={1000}
-              sizes="(max-width: 1024px) 50vw, 25vw"
+              sizes="(max-width: 1024px) 50vw, 33vw"
               loading="lazy"
               decoding="async"
               quality={75}

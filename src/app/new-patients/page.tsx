@@ -82,14 +82,14 @@ export default function NewPatientsPage() {
 
       <section className="relative min-h-[min(88vh,820px)] overflow-hidden text-white">
         <Image
-          src="/images/clinic-desk-2026.webp"
-          alt="Reception desk at Nguyen's Osteopathic Clinic"
+          src="/images/clinic-consultation-2026.webp"
+          alt="Austin taking a patient consultation history at Nguyen's Osteopathic Clinic"
           fill
           priority
           fetchPriority="high"
           quality={75}
           sizes="100vw"
-          className="object-cover object-[center_30%]"
+          className="object-cover object-[center_40%]"
         />
         <div
           className="absolute inset-0 bg-gradient-to-r from-navy-deep/94 via-navy/80 to-navy/40"

@@ -146,6 +146,14 @@ export default function VietnameseFindUsPage() {
               className="aspect-[4/3] w-full object-cover object-[center_40%]"
             />
             <Image
+              src="/images/clinic-cranial-2026.webp"
+              alt="Điều trị osteopathy vùng đầu cổ nhẹ nhàng tại phòng khám"
+              width={1600}
+              height={900}
+              sizes="(max-width: 1024px) 50vw, 33vw"
+              className="aspect-[4/3] w-full object-cover object-[center_35%]"
+            />
+            <Image
               src="/images/clinic-room-2026.webp"
               alt="Osteopath điều trị cổ nhẹ nhàng tại phòng khám Charlton"
               width={800}

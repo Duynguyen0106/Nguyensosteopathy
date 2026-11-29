@@ -167,6 +167,17 @@ export default function FindUsPage() {
               className="aspect-[4/3] w-full object-cover object-[center_40%]"
             />
             <Image
+              src="/images/clinic-cranial-2026.webp"
+              alt="Gentle cranial osteopathic treatment at Nguyen's Osteopathic Clinic"
+              width={1600}
+              height={900}
+              sizes="(max-width: 1024px) 50vw, 33vw"
+              loading="lazy"
+              decoding="async"
+              quality={75}
+              className="aspect-[4/3] w-full object-cover object-[center_35%]"
+            />
+            <Image
               src="/images/clinic-room-2026.webp"
               alt="Osteopath providing gentle cervical treatment in the Charlton clinic"
               width={800}

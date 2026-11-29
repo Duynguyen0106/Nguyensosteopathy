@@ -145,8 +145,8 @@ export default function OsteopathyPage() {
       {/* One composition: brand, headline, one line, CTAs, full-bleed clinic image */}
       <section className="relative min-h-[min(88vh,820px)] overflow-hidden text-white">
         <Image
-          src="/images/clinic-treatment-2026.webp"
-          alt="Treatment room at Nguyen's Osteopathic Clinic in Charlton"
+          src="/images/clinic-cranial-2026.webp"
+          alt="Gentle cranial osteopathic treatment at Nguyen's Osteopathic Clinic in Charlton"
           fill
           priority
           fetchPriority="high"

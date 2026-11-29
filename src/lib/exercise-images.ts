@@ -1,4 +1,4 @@
-/** Curated free Pexels / Wikimedia photos and educational SVG illustrations. */
+/** Curated free Pexels / Wikimedia photos and educational demonstration photos. */
 export type ExerciseImage = {
   src: string;
   alt: string;
@@ -7,16 +7,18 @@ export type ExerciseImage = {
   objectPosition?: string;
 };
 
+const DEMO_CREDIT = "Educational demonstration photo (clinic exercise library)";
+
 export const exerciseImages: Record<string, ExerciseImage> = {
   "ankle-alphabet": {
     src: "/images/exercises/ankle-alphabet.webp",
-    alt: "Instructional illustration of seated ankle rotation / alphabet mobility",
-    credit: "Illustration via Wikimedia Commons (BruceBlaus, CC BY-SA 4.0)",
+    alt: "Close view of a free foot pointing to write the alphabet in the air for ankle mobility",
+    credit: DEMO_CREDIT,
   },
   "band-external-rotation": {
     src: "/images/exercises/band-external-rotation.webp",
-    alt: "Educational illustration of band external rotation: elbow at side, forearm rotating out",
-    credit: "Free educational illustration",
+    alt: "Person performing band external rotation with elbow at the side and forearm rotated outward",
+    credit: DEMO_CREDIT,
   },
   "bird-dog": {
     src: "/images/exercises/bird-dog.webp",
@@ -30,8 +32,8 @@ export const exerciseImages: Record<string, ExerciseImage> = {
   },
   "chin-tuck": {
     src: "/images/exercises/chin-tuck.webp",
-    alt: "Educational illustration of a seated chin tuck (gentle cervical retraction)",
-    credit: "Free educational illustration",
+    alt: "Person in side profile performing a gentle chin tuck / cervical retraction",
+    credit: DEMO_CREDIT,
   },
   "diaphragmatic-breathing": {
     src: "/images/exercises/diaphragmatic-breathing.webp",
@@ -45,8 +47,8 @@ export const exerciseImages: Record<string, ExerciseImage> = {
   },
   "hip-hinge-practice": {
     src: "/images/exercises/hip-hinge-practice.webp",
-    alt: "Educational illustration of a hip hinge: torso tips forward with a long spine",
-    credit: "Free educational illustration",
+    alt: "Person in side profile practising a hip hinge with a long spine",
+    credit: DEMO_CREDIT,
   },
   "isometric-heel-raise": {
     src: "/images/exercises/isometric-heel-raise.webp",
@@ -60,8 +62,8 @@ export const exerciseImages: Record<string, ExerciseImage> = {
   },
   "open-book-rotation": {
     src: "/images/exercises/open-book-rotation.webp",
-    alt: "Educational illustration of a side-lying open-book thoracic rotation",
-    credit: "Free educational illustration",
+    alt: "Person lying on their side performing an open-book thoracic rotation with the top arm opening backward",
+    credit: DEMO_CREDIT,
   },
   "pelvic-tilts": {
     src: "/images/exercises/pelvic-tilts.webp",
@@ -70,8 +72,8 @@ export const exerciseImages: Record<string, ExerciseImage> = {
   },
   "piriformis-figure-four": {
     src: "/images/exercises/piriformis-figure-four.webp",
-    alt: "Educational illustration of a supine figure-four hip stretch",
-    credit: "Free educational illustration",
+    alt: "Person lying on their back in a figure-four hip stretch",
+    credit: DEMO_CREDIT,
   },
   "plantar-fascia-roll": {
     src: "/images/exercises/plantar-fascia-roll.webp",
@@ -80,23 +82,23 @@ export const exerciseImages: Record<string, ExerciseImage> = {
   },
   "quad-set-short-arc": {
     src: "/images/exercises/quad-set-short-arc.webp",
-    alt: "Instructional illustration of a quad set / short-arc knee extension",
-    credit: "Illustration via Wikimedia Commons (BruceBlaus, CC BY-SA 4.0)",
+    alt: "Person with a towel under the knee performing a quad set / short-arc extension",
+    credit: DEMO_CREDIT,
   },
   "sciatic-nerve-glide": {
     src: "/images/exercises/sciatic-nerve-glide.webp",
-    alt: "Educational illustration of a seated sciatic nerve glide / slider",
-    credit: "Free educational illustration",
+    alt: "Person seated with one knee extended and ankle dorsiflexed for a sciatic nerve glide",
+    credit: DEMO_CREDIT,
   },
   "seated-scapular-set": {
     src: "/images/exercises/seated-scapular-set.webp",
-    alt: "Educational illustration of a seated scapular set: upright posture, arms by sides, shoulder blades drawn back",
-    credit: "Free educational illustration",
+    alt: "Person seated upright with shoulder blades gently drawn back for a scapular set",
+    credit: DEMO_CREDIT,
   },
   "shoulder-pendulum": {
     src: "/images/exercises/shoulder-pendulum.webp",
-    alt: "Illustration of a shoulder pendulum: leaning forward with the arm hanging to swing gently",
-    credit: "Illustration via Wikimedia Commons (CC licensed)",
+    alt: "Person leaning on a table with the free arm hanging for a shoulder pendulum",
+    credit: DEMO_CREDIT,
   },
   "side-lying-hip-abduction": {
     src: "/images/exercises/side-lying-hip-abduction.webp",
@@ -105,8 +107,8 @@ export const exerciseImages: Record<string, ExerciseImage> = {
   },
   "single-leg-balance": {
     src: "/images/exercises/single-leg-balance.webp",
-    alt: "Educational illustration of single-leg balance on a stable floor",
-    credit: "Free educational illustration",
+    alt: "Person standing on one leg practising quiet single-leg balance",
+    credit: DEMO_CREDIT,
   },
   "step-down-control": {
     src: "/images/exercises/step-down-control.webp",
@@ -120,8 +122,8 @@ export const exerciseImages: Record<string, ExerciseImage> = {
   },
   "wall-angels": {
     src: "/images/exercises/wall-angels.webp",
-    alt: "Educational illustration of wall angels: back to wall, arms sliding overhead",
-    credit: "Free educational illustration",
+    alt: "Person standing with back against a wall performing wall angels with arms in a goalpost position",
+    credit: DEMO_CREDIT,
   },
 };
 

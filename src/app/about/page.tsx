@@ -209,8 +209,8 @@ export default function AboutPage() {
                 aria-hidden
               />
               <Image
-                src="/images/clinic-treatment.webp"
-                alt="Treatment table and clinical certificates in the Charlton osteopathy room"
+                src="/images/clinic-treatment-2026.webp"
+                alt="Hands-on osteopathic treatment for the lower back at the Charlton clinic"
                 width={900}
                 height={1200}
                 loading="lazy"
@@ -223,8 +223,8 @@ export default function AboutPage() {
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
             <Image
-              src="/images/clinic-desk.webp"
-              alt="Consultation desk at Nguyen's Osteopathic Clinic"
+              src="/images/clinic-desk-2026.webp"
+              alt="Focused shockwave therapy for heel pain at Nguyen's Osteopathic Clinic"
               width={800}
               height={1000}
               loading="lazy"
@@ -233,8 +233,8 @@ export default function AboutPage() {
               className="h-full w-full object-cover shadow-[0_16px_40px_rgba(11,44,69,0.1)]"
             />
             <Image
-              src="/images/clinic-room.webp"
-              alt="Full view of the osteopathy consultation and treatment room in Charlton"
+              src="/images/clinic-room-2026.webp"
+              alt="Gentle cervical osteopathic treatment in the Charlton clinic"
               width={800}
               height={600}
               loading="lazy"

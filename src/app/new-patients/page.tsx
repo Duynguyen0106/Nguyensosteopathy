@@ -82,7 +82,7 @@ export default function NewPatientsPage() {
 
       <section className="relative min-h-[min(88vh,820px)] overflow-hidden text-white">
         <Image
-          src="/images/clinic-desk.webp"
+          src="/images/clinic-desk-2026.webp"
           alt="Reception desk at Nguyen's Osteopathic Clinic"
           fill
           priority
@@ -268,7 +268,7 @@ export default function NewPatientsPage() {
 
       <section className="relative overflow-hidden text-white">
         <Image
-          src="/images/clinic-room.webp"
+          src="/images/clinic-room-2026.webp"
           alt="Treatment room at Nguyen's Osteopathic Clinic"
           fill
           sizes="100vw"

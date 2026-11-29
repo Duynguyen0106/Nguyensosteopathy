@@ -138,28 +138,28 @@ export default function VietnameseFindUsPage() {
           </p>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             <Image
-              src="/images/clinic-room.webp"
-              alt="Tổng quan phòng tư vấn và điều trị osteopathy"
+              src="/images/clinic-room-2026.webp"
+              alt="Osteopath điều trị cổ nhẹ nhàng tại phòng khám Charlton"
               width={800}
               height={600}
               sizes="(max-width: 768px) 100vw, 33vw"
               className="aspect-[4/3] w-full object-cover object-center"
             />
             <Image
-              src="/images/clinic-treatment.webp"
-              alt="Giường điều trị cạnh cửa sổ và chứng chỉ chuyên môn"
+              src="/images/clinic-treatment-2026.webp"
+              alt="Điều trị osteopathy bằng tay cho vùng lưng dưới và hông"
               width={800}
               height={1000}
               sizes="(max-width: 768px) 100vw, 33vw"
-              className="aspect-[4/3] w-full object-cover object-[center_20%]"
+              className="aspect-[4/3] w-full object-cover object-[center_40%]"
             />
             <Image
-              src="/images/clinic-desk.webp"
-              alt="Bàn tư vấn và sơ đồ giải phẫu trong phòng khám"
+              src="/images/clinic-desk-2026.webp"
+              alt="Liệu pháp sóng xung kích tập trung điều trị gót chân tại phòng khám"
               width={800}
               height={1000}
               sizes="(max-width: 768px) 100vw, 33vw"
-              className="aspect-[4/3] w-full object-cover object-[center_25%]"
+              className="aspect-[4/3] w-full object-cover object-[center_45%]"
             />
           </div>
         </div>

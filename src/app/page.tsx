@@ -143,7 +143,7 @@ export default function HomePage() {
           <div className="relative overflow-hidden">
             <div className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-teal/20 to-navy/10 blur-xl" />
             <Image
-              src="/images/clinic-room.webp"
+              src="/images/clinic-room-2026.webp"
               alt="Treatment and consultation room at Nguyen's Osteopathic Clinic inside Village Pharmacy, Charlton"
               width={800}
               height={600}

@@ -34,6 +34,7 @@ export function buildClinicJsonLd() {
       `${site.websiteUrl}/images/clinic-room-2026.webp`,
       `${site.websiteUrl}/images/clinic-treatment-2026.webp`,
       `${site.websiteUrl}/images/clinic-desk-2026.webp`,
+      `${site.websiteUrl}/images/clinic-acupuncture-2026.webp`,
       `${site.websiteUrl}/images/austin-nguyen-2026.webp`,
     ],
     logo: `${site.websiteUrl}/images/logo-mark.webp`,

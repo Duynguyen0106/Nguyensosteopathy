@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     url: "/vi/about",
     images: [
       {
-        url: "/images/austin-nguyen.webp",
+        url: "/images/austin-nguyen-2026.webp",
         width: 1200,
         height: 1500,
         alt: "Austin Duy Nguyen — osteopath đăng ký GOsC",
@@ -63,7 +63,7 @@ export const metadata: Metadata = {
     title: "Về Austin Duy Nguyen | Osteopath người Việt",
     description:
       "Osteopath đăng ký GOsC phục vụ cộng đồng Việt tại Charlton — khám bằng tiếng Việt hoặc tiếng Anh.",
-    images: ["/images/austin-nguyen.webp"],
+    images: ["/images/austin-nguyen-2026.webp"],
   },
 };
 
@@ -78,7 +78,7 @@ export default function VietnameseAboutPage() {
       />
       <section className="relative min-h-[min(72vh,720px)] overflow-hidden text-white">
         <Image
-          src="/images/austin-nguyen.webp"
+          src="/images/austin-nguyen-2026.webp"
           alt="Austin Duy Nguyen, osteopath đăng ký GOsC"
           fill
           priority

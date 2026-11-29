@@ -11,7 +11,7 @@ import { bookHref } from "@/lib/seo-strategy";
 import { site } from "@/lib/site";
 
 const description = trimDescription(
-  "Education hub at Nguyen's Osteopathic Clinic in Charlton: a dual-audience supplement library organised by topic, acupuncture notes, and practitioner CPD. Patient nutrition articles are on the blog.",
+  "Education hub at Nguyen's Osteopathic Clinic in Charlton: a dual-audience supplement library organised by topic, acupuncture notes, and GOsC-aligned self-directed CPD for osteopaths. Patient nutrition articles are on the blog.",
 );
 
 export const metadata: Metadata = {
@@ -22,7 +22,8 @@ export const metadata: Metadata = {
     "osteopath education Charlton",
     "supplement education library Charlton",
     "acupuncture education London",
-    "osteopathy CPD notes",
+    "osteopathy CPD GOsC",
+    "GOsC CPD scheme notes",
   ],
   openGraph: {
     title: `Education Hub | ${site.name}`,
@@ -73,9 +74,9 @@ export default function EducationHubPage() {
             Education hub
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-600">
-            A full dual-audience supplement library, acupuncture notes, and CPD
-            for practitioners — hosted by {site.name}. Shorter patient nutrition
-            articles live on the{" "}
+            A full dual-audience supplement library, acupuncture notes, and
+            GOsC-aligned CPD for osteopaths — hosted by {site.name}. Shorter
+            patient nutrition articles live on the{" "}
             <Link href="/blog" className="font-semibold text-teal hover:text-teal-dark">
               blog
             </Link>
@@ -83,8 +84,8 @@ export default function EducationHubPage() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <ButtonLink href="/education/library">Supplement library</ButtonLink>
-            <ButtonLink href="/blog" variant="secondary">
-              Nutrition blog articles
+            <ButtonLink href="/education/cpd" variant="secondary">
+              CPD scheme hub
             </ButtonLink>
             <ButtonLink href={bookHref("education")} variant="secondary">
               Book online
@@ -106,8 +107,10 @@ export default function EducationHubPage() {
         </ul>
 
         <p className="mt-12 max-w-3xl text-sm leading-relaxed text-slate-500">
-          CPD pages are public but written for practitioners. Patient care
-          questions still belong in a booked assessment —{" "}
+          CPD activities are public self-directed learning mapped to the GOsC
+          three-year scheme — not accredited provider courses, and not a
+          substitute for your own portfolio or Peer Discussion Review. Patient
+          care questions still belong in a booked assessment —{" "}
           <Link href={bookHref("education")} className="font-semibold text-teal hover:text-teal-dark">
             book online
           </Link>{" "}

@@ -14,6 +14,8 @@
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "lint": "eslint",
     "test:patient-ask": "npx --yes tsx --test src/lib/patient-ask/patient-ask.test.ts",
+    "test:cpd": "npx --yes tsx --test src/lib/education-cpd.test.ts",
+    "education:cpd-scaffold": "node scripts/scaffold-cpd-activity.mjs",
     "lint:conditions": "node scripts/lint-condition-density.mjs",
     "leaflet": "node scripts/generate-leaflet.mjs",
     "promo": "node scripts/generate-promo-graphic.mjs",

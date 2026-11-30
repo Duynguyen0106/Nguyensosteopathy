@@ -161,6 +161,53 @@ export const site = {
         "Reflexology",
       ],
     },
+    /**
+     * Footer accreditation marks (regulator / membership / alma mater / exercise cert).
+     * Prefer official brand packs when available; current files are cropped from
+     * clinic-held credentials or affiliation wordmarks linked to verify pages.
+     */
+    accreditationBadges: [
+      {
+        id: "gosc",
+        src: "/images/badges/gosc-registered-12332.webp",
+        alt: "General Osteopathic Council — I'm Registered, Reg. No. 12332",
+        href: "https://www.osteopathy.org.uk/register-search/registrants/003WT00000T8U4XYAV/",
+        width: 405,
+        height: 416,
+      },
+      {
+        id: "io",
+        src: "/images/badges/io-member-official.webp",
+        alt: "Institute of Osteopathy member",
+        href: "https://www.iosteopathy.org/",
+        width: 405,
+        height: 557,
+      },
+      {
+        id: "bcom",
+        src: "/images/badges/bcom-official.webp",
+        alt: "British College of Osteopathic Medicine (BCOM)",
+        href: "https://www.bcnogroup.ac.uk/",
+        width: 481,
+        height: 184,
+      },
+      {
+        id: "bsmm",
+        src: "/images/badges/bsmm-official.webp",
+        alt: "British School of Musculoskeletal Medicine (powered by OMT Training)",
+        href: "https://bsomm.org.uk/",
+        width: 636,
+        height: 256,
+      },
+      {
+        id: "nasm",
+        src: "/images/badges/nasm-pft.webp",
+        alt: "NASM Personal Fitness Trainer credential",
+        href: "https://www.nasm.org/",
+        width: 419,
+        height: 96,
+      },
+    ] as const,
   },
   phone: "07882 843513",
   /** E.164 for schema.org and reliable click-to-call. */

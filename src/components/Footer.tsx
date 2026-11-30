@@ -248,49 +248,78 @@ export function Footer() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-5 text-xs text-white/70 md:flex-row md:items-center md:justify-between md:px-8">
-          <p>
-            © 2026 {site.name}. GOsC Reg. No.{" "}
-            <a
-              href={site.practitioner.goscRegisterUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-white underline underline-offset-2 hover:text-teal-mist"
-            >
-              {site.practitioner.regNo}
-            </a>
-            .
+        <div className="mx-auto max-w-6xl px-5 py-6 md:px-8">
+          <p className="text-xs font-semibold tracking-[0.16em] text-teal-mist uppercase">
+            {isVi ? "Đăng ký & đào tạo" : "Registered & trained"}
           </p>
-          <p>
-            Located inside {site.address.venue}, Charlton.{" "}
-            <Link
-              href="/privacy"
-              className="font-semibold text-white underline underline-offset-2 hover:text-teal-mist"
-            >
-              Privacy
-            </Link>
-            {" · "}
-            <Link
-              href="/cookies"
-              className="font-semibold text-white underline underline-offset-2 hover:text-teal-mist"
-            >
-              Cookies
-            </Link>
-            {" · "}
-            <Link
-              href="/terms"
-              className="font-semibold text-white underline underline-offset-2 hover:text-teal-mist"
-            >
-              Terms
-            </Link>
-            {" · "}
-            <Link
-              href="/complaints"
-              className="font-semibold text-white underline underline-offset-2 hover:text-teal-mist"
-            >
-              Complaints
-            </Link>
-          </p>
+          <ul className="mt-4 flex flex-wrap items-center gap-3">
+            {site.practitioner.accreditationBadges.map((badge) => (
+              <li key={badge.id}>
+                <a
+                  href={badge.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center rounded-xl bg-white px-3 py-2 shadow-sm shadow-black/10 transition hover:ring-2 hover:ring-teal-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-mist"
+                >
+                  <Image
+                    src={badge.src}
+                    alt={badge.alt}
+                    width={badge.width}
+                    height={badge.height}
+                    className="h-9 w-auto max-w-[9.5rem] object-contain sm:h-10 sm:max-w-[11rem]"
+                    sizes="160px"
+                    loading="lazy"
+                    decoding="async"
+                    quality={80}
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-5 flex flex-col gap-2 text-xs text-white/70 md:flex-row md:items-center md:justify-between">
+            <p>
+              © 2026 {site.name}. GOsC Reg. No.{" "}
+              <a
+                href={site.practitioner.goscRegisterUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-white underline underline-offset-2 hover:text-teal-mist"
+              >
+                {site.practitioner.regNo}
+              </a>
+              .
+            </p>
+            <p>
+              Located inside {site.address.venue}, Charlton.{" "}
+              <Link
+                href="/privacy"
+                className="font-semibold text-white underline underline-offset-2 hover:text-teal-mist"
+              >
+                Privacy
+              </Link>
+              {" · "}
+              <Link
+                href="/cookies"
+                className="font-semibold text-white underline underline-offset-2 hover:text-teal-mist"
+              >
+                Cookies
+              </Link>
+              {" · "}
+              <Link
+                href="/terms"
+                className="font-semibold text-white underline underline-offset-2 hover:text-teal-mist"
+              >
+                Terms
+              </Link>
+              {" · "}
+              <Link
+                href="/complaints"
+                className="font-semibold text-white underline underline-offset-2 hover:text-teal-mist"
+              >
+                Complaints
+              </Link>
+            </p>
+          </div>
         </div>
       </div>
     </footer>

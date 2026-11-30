@@ -221,7 +221,27 @@ export default function AboutPage() {
             </div>
           </div>
 
-          <div className="mt-10 grid gap-4 sm:grid-cols-2">
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Image
+              src="/images/clinic-consultation-2026.webp"
+              alt="Austin taking a patient consultation history at Nguyen's Osteopathic Clinic"
+              width={1600}
+              height={900}
+              loading="lazy"
+              decoding="async"
+              quality={75}
+              className="h-full w-full object-cover object-[center_40%] shadow-[0_16px_40px_rgba(11,44,69,0.1)]"
+            />
+            <Image
+              src="/images/clinic-cranial-2026.webp"
+              alt="Gentle cranial osteopathic treatment at Nguyen's Osteopathic Clinic"
+              width={1600}
+              height={900}
+              loading="lazy"
+              decoding="async"
+              quality={75}
+              className="h-full w-full object-cover object-[center_35%] shadow-[0_16px_40px_rgba(11,44,69,0.1)]"
+            />
             <Image
               src="/images/clinic-desk-2026.webp"
               alt="Focused shockwave therapy for heel pain at Nguyen's Osteopathic Clinic"

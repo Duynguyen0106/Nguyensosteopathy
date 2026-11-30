@@ -185,11 +185,19 @@ export const site = {
       },
       {
         id: "bcom",
-        src: "/images/badges/bcom.webp",
+        src: "/images/badges/bcom-official.webp",
         alt: "British College of Osteopathic Medicine (BCOM)",
         href: "https://www.bcnogroup.ac.uk/",
-        width: 242,
-        height: 96,
+        width: 481,
+        height: 184,
+      },
+      {
+        id: "bsmm",
+        src: "/images/badges/bsmm-official.webp",
+        alt: "British School of Musculoskeletal Medicine (powered by OMT Training)",
+        href: "https://bsomm.org.uk/",
+        width: 636,
+        height: 256,
       },
       {
         id: "nasm",

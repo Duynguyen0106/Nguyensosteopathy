@@ -169,19 +169,19 @@ export const site = {
     accreditationBadges: [
       {
         id: "gosc",
-        src: "/images/badges/gosc-registered.webp",
-        alt: "General Osteopathic Council — Fully Registered osteopath",
+        src: "/images/badges/gosc-registered-12332.webp",
+        alt: "General Osteopathic Council — I'm Registered, Reg. No. 12332",
         href: "https://www.osteopathy.org.uk/register-search/registrants/003WT00000T8U4XYAV/",
-        width: 263,
-        height: 96,
+        width: 405,
+        height: 416,
       },
       {
         id: "io",
-        src: "/images/badges/io-member.webp",
+        src: "/images/badges/io-member-official.webp",
         alt: "Institute of Osteopathy member",
         href: "https://www.iosteopathy.org/",
-        width: 420,
-        height: 120,
+        width: 405,
+        height: 557,
       },
       {
         id: "bcom",

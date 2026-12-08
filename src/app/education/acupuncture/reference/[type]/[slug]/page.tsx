@@ -37,7 +37,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { type, slug } = await params;
   if (!isAcupunctureCorpusType(type)) return {};
-  const record = getAcupunctureCorpusRecord(type, slug);
+  const record = await getAcupunctureCorpusRecord(type, slug);
   if (!record) return {};
   const typeLabel = getAcupunctureCorpusTypeLabel(type);
   const display = formatCorpusTitle(record.displayTitle || record.title);
@@ -67,7 +67,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function AcupunctureCorpusRecordPage({ params }: Props) {
   const { type, slug } = await params;
   if (!isAcupunctureCorpusType(type)) notFound();
-  const record = getAcupunctureCorpusRecord(type, slug);
+  const record = await getAcupunctureCorpusRecord(type, slug);
   if (!record) notFound();
 
   const typeLabel = getAcupunctureCorpusTypeLabel(type);

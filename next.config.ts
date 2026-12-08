@@ -93,6 +93,16 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        // Acupuncture corpus JSON loaded by reference detail pages on Workers.
+        source: "/corpus/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
       // Static print/promo assets under public/ — reinforce robots.txt with headers.
       {
         source: "/facebook/:path*",

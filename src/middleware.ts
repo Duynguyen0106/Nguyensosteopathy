@@ -70,6 +70,6 @@ export const config = {
      * Match document / RSC routes. Skip hashed static assets and image files
      * so CDN caches stay hot and Lighthouse stays happy.
      */
-    "/((?!_next/static|_next/image|favicon.ico|images/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|xml|txt|pdf|woff2?)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|images/|corpus/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|xml|txt|pdf|json|woff2?)$).*)",
   ],
 };

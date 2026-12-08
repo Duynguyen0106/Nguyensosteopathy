@@ -1,6 +1,11 @@
 /**
  * Acupuncture education corpus (American Dragon ingest, owner-permitted).
- * Record bodies are read from disk so large JSON is not bundled into every route.
+ *
+ * Catalog/index metadata is statically imported (safe for Workers).
+ * Full record bodies live in by-type JSON under public/corpus/by-type/ so
+ * Cloudflare can serve them via the ASSETS binding. Do not bundle those
+ * files into the Worker (exceeds size limits) and do not rely on
+ * fs.readFileSync alone at request time (Workers have no source disk).
  */
 
 import fs from "fs";
@@ -8,6 +13,7 @@ import path from "path";
 import catalogData from "@/data/acupuncture-corpus/catalog.json";
 import corpusIndex from "@/data/acupuncture-corpus/index.json";
 import audit from "@/data/american-dragon/audit.json";
+import { site } from "@/lib/site";
 
 export type AcupunctureCorpusType =
   | "points"
@@ -88,6 +94,10 @@ export type AcupunctureCorpusIndex = {
   publishingRules: string[];
 };
 
+type ByTypeFile = {
+  records?: AcupunctureCorpusRecord[];
+};
+
 export const acupunctureCorpus = corpusIndex as AcupunctureCorpusIndex;
 export const americanDragonAudit = audit;
 
@@ -98,29 +108,106 @@ export const acupunctureCorpusTypes: AcupunctureCorpusType[] = [
   "conditions",
 ];
 
-const typeCache = new Map<string, AcupunctureCorpusRecord[]>();
+const typeCache = new Map<AcupunctureCorpusType, AcupunctureCorpusRecord[]>();
+const slugIndexCache = new Map<
+  AcupunctureCorpusType,
+  Map<string, AcupunctureCorpusRecord>
+>();
 
-function typeFile(type: AcupunctureCorpusType) {
-  return path.join(
-    process.cwd(),
-    "src/data/acupuncture-corpus/by-type",
-    `${type}.json`,
-  );
+function typePublicPath(type: AcupunctureCorpusType) {
+  return `/corpus/by-type/${type}.json`;
 }
 
-function loadTypeRecords(type: AcupunctureCorpusType): AcupunctureCorpusRecord[] {
-  if (typeCache.has(type)) return typeCache.get(type)!;
-  const file = typeFile(type);
-  if (!fs.existsSync(file)) {
-    typeCache.set(type, []);
-    return [];
+function typeDiskCandidates(type: AcupunctureCorpusType): string[] {
+  const root = process.cwd();
+  return [
+    path.join(root, "public/corpus/by-type", `${type}.json`),
+    path.join(root, "src/data/acupuncture-corpus/by-type", `${type}.json`),
+  ];
+}
+
+function readTypeRecordsFromDisk(
+  type: AcupunctureCorpusType,
+): AcupunctureCorpusRecord[] | null {
+  for (const file of typeDiskCandidates(type)) {
+    try {
+      if (!fs.existsSync(/*turbopackIgnore: true*/ file)) continue;
+      const parsed = JSON.parse(
+        fs.readFileSync(/*turbopackIgnore: true*/ file, "utf8"),
+      ) as ByTypeFile;
+      return parsed.records ?? [];
+    } catch {
+      // Workers / missing fs — fall through to ASSETS fetch.
+    }
   }
-  const parsed = JSON.parse(fs.readFileSync(file, "utf8")) as {
-    records?: AcupunctureCorpusRecord[];
-  };
-  const records = parsed.records ?? [];
+  return null;
+}
+
+async function readTypeRecordsFromAssets(
+  type: AcupunctureCorpusType,
+): Promise<AcupunctureCorpusRecord[] | null> {
+  const assetPath = typePublicPath(type);
+
+  try {
+    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
+    const { env } = await getCloudflareContext({ async: true });
+    if (env.ASSETS) {
+      const res = await env.ASSETS.fetch(
+        new Request(`https://assets.local${assetPath}`),
+      );
+      if (res.ok) {
+        const parsed = (await res.json()) as ByTypeFile;
+        return parsed.records ?? [];
+      }
+    }
+  } catch {
+    // Not running inside a Cloudflare request context (e.g. unit tests).
+  }
+
+  try {
+    const res = await fetch(`${site.websiteUrl}${assetPath}`, {
+      // Corpus JSON is versioned by deploy; allow edge cache.
+      next: { revalidate: 86400 },
+    } as RequestInit);
+    if (res.ok) {
+      const parsed = (await res.json()) as ByTypeFile;
+      return parsed.records ?? [];
+    }
+  } catch {
+    // Offline / build without network.
+  }
+
+  return null;
+}
+
+async function loadTypeRecords(
+  type: AcupunctureCorpusType,
+): Promise<AcupunctureCorpusRecord[]> {
+  if (typeCache.has(type)) return typeCache.get(type)!;
+
+  const fromDisk = readTypeRecordsFromDisk(type);
+  if (fromDisk) {
+    typeCache.set(type, fromDisk);
+    return fromDisk;
+  }
+
+  const fromAssets = await readTypeRecordsFromAssets(type);
+  const records = fromAssets ?? [];
   typeCache.set(type, records);
   return records;
+}
+
+async function loadSlugIndex(
+  type: AcupunctureCorpusType,
+): Promise<Map<string, AcupunctureCorpusRecord>> {
+  if (slugIndexCache.has(type)) return slugIndexCache.get(type)!;
+  const records = await loadTypeRecords(type);
+  const index = new Map<string, AcupunctureCorpusRecord>();
+  for (const record of records) {
+    if (record.slug) index.set(record.slug, record);
+  }
+  slugIndexCache.set(type, index);
+  return index;
 }
 
 export function isAcupunctureCorpusType(
@@ -176,30 +263,37 @@ export function acupunctureCorpusIsPublished(): boolean {
   );
 }
 
-export function getAcupunctureCorpusRecords(
+export async function getAcupunctureCorpusRecords(
   type: AcupunctureCorpusType,
-): AcupunctureCorpusRecord[] {
+): Promise<AcupunctureCorpusRecord[]> {
   return loadTypeRecords(type);
 }
 
-export function getAcupunctureCorpusRecord(
+export async function getAcupunctureCorpusRecord(
   type: AcupunctureCorpusType,
   slug: string,
-): AcupunctureCorpusRecord | undefined {
-  return loadTypeRecords(type).find((record) => record.slug === slug);
+): Promise<AcupunctureCorpusRecord | undefined> {
+  const index = await loadSlugIndex(type);
+  return index.get(slug);
 }
 
+/**
+ * Static params for SSG — uses catalog.json (already bundled), not by-type bodies.
+ */
 export function getAllAcupunctureCorpusParams(): {
   type: AcupunctureCorpusType;
   slug: string;
 }[] {
-  const params: { type: AcupunctureCorpusType; slug: string }[] = [];
-  for (const type of acupunctureCorpusTypes) {
-    for (const record of getAcupunctureCorpusRecords(type)) {
-      params.push({ type, slug: record.slug });
-    }
-  }
-  return params;
+  return getAcupunctureCorpusEntries()
+    .filter((entry) => {
+      if (!isAcupunctureCorpusType(String(entry.type))) return false;
+      if (entry.publishable === false) return false;
+      return Boolean(entry.slug);
+    })
+    .map((entry) => ({
+      type: entry.type as AcupunctureCorpusType,
+      slug: entry.slug,
+    }));
 }
 
 export function getAcupunctureCorpusTypeLabel(type: string): string {

@@ -24,6 +24,17 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: "security",
   },
+  // Ensure acupuncture corpus by-type JSON is available to the OpenNext /
+  // Cloudflare Worker server bundle (individual reference pages read these).
+  outputFileTracingIncludes: {
+    "/education/acupuncture/reference/*": [
+      "./src/data/acupuncture-corpus/by-type/**/*.json",
+    ],
+    "/education/acupuncture/reference/*/*": [
+      "./src/data/acupuncture-corpus/by-type/**/*.json",
+    ],
+  },
+
   // Dev-only: allow custom / Workers preview hosts to hit the Next dev server.
   allowedDevOrigins: [
     "nguyensosteopathy.com",

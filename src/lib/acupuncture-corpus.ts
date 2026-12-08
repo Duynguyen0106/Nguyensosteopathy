@@ -1,10 +1,13 @@
 /**
  * Acupuncture education corpus (American Dragon ingest, owner-permitted).
- * Record bodies are read from disk so large JSON is not bundled into every route.
+ *
+ * Catalog/index metadata is statically imported. Full record bodies live in
+ * by-type JSON and are loaded via dynamic `import()` so Cloudflare Workers
+ * (no source filesystem) can resolve them at request/build time. Do not use
+ * `fs.readFileSync` for these files — it 404s individual reference pages on
+ * Workers even when local `next build` succeeds.
  */
 
-import fs from "fs";
-import path from "path";
 import catalogData from "@/data/acupuncture-corpus/catalog.json";
 import corpusIndex from "@/data/acupuncture-corpus/index.json";
 import audit from "@/data/american-dragon/audit.json";
@@ -88,6 +91,10 @@ export type AcupunctureCorpusIndex = {
   publishingRules: string[];
 };
 
+type ByTypeFile = {
+  records?: AcupunctureCorpusRecord[];
+};
+
 export const acupunctureCorpus = corpusIndex as AcupunctureCorpusIndex;
 export const americanDragonAudit = audit;
 
@@ -98,29 +105,49 @@ export const acupunctureCorpusTypes: AcupunctureCorpusType[] = [
   "conditions",
 ];
 
-const typeCache = new Map<string, AcupunctureCorpusRecord[]>();
+const typeCache = new Map<AcupunctureCorpusType, AcupunctureCorpusRecord[]>();
+const slugIndexCache = new Map<
+  AcupunctureCorpusType,
+  Map<string, AcupunctureCorpusRecord>
+>();
 
-function typeFile(type: AcupunctureCorpusType) {
-  return path.join(
-    process.cwd(),
-    "src/data/acupuncture-corpus/by-type",
-    `${type}.json`,
-  );
+async function importTypeFile(
+  type: AcupunctureCorpusType,
+): Promise<ByTypeFile> {
+  const mod =
+    type === "points"
+      ? await import("@/data/acupuncture-corpus/by-type/points.json")
+      : type === "herbs"
+        ? await import("@/data/acupuncture-corpus/by-type/herbs.json")
+        : type === "formulas"
+          ? await import("@/data/acupuncture-corpus/by-type/formulas.json")
+          : await import("@/data/acupuncture-corpus/by-type/conditions.json");
+  // Turbopack/webpack may expose JSON on `default` or as the module namespace.
+  const payload = (mod as { default?: ByTypeFile }).default ?? mod;
+  return payload as ByTypeFile;
 }
 
-function loadTypeRecords(type: AcupunctureCorpusType): AcupunctureCorpusRecord[] {
+async function loadTypeRecords(
+  type: AcupunctureCorpusType,
+): Promise<AcupunctureCorpusRecord[]> {
   if (typeCache.has(type)) return typeCache.get(type)!;
-  const file = typeFile(type);
-  if (!fs.existsSync(file)) {
-    typeCache.set(type, []);
-    return [];
-  }
-  const parsed = JSON.parse(fs.readFileSync(file, "utf8")) as {
-    records?: AcupunctureCorpusRecord[];
-  };
+  const parsed = await importTypeFile(type);
   const records = parsed.records ?? [];
   typeCache.set(type, records);
   return records;
+}
+
+async function loadSlugIndex(
+  type: AcupunctureCorpusType,
+): Promise<Map<string, AcupunctureCorpusRecord>> {
+  if (slugIndexCache.has(type)) return slugIndexCache.get(type)!;
+  const records = await loadTypeRecords(type);
+  const index = new Map<string, AcupunctureCorpusRecord>();
+  for (const record of records) {
+    if (record.slug) index.set(record.slug, record);
+  }
+  slugIndexCache.set(type, index);
+  return index;
 }
 
 export function isAcupunctureCorpusType(
@@ -176,30 +203,37 @@ export function acupunctureCorpusIsPublished(): boolean {
   );
 }
 
-export function getAcupunctureCorpusRecords(
+export async function getAcupunctureCorpusRecords(
   type: AcupunctureCorpusType,
-): AcupunctureCorpusRecord[] {
+): Promise<AcupunctureCorpusRecord[]> {
   return loadTypeRecords(type);
 }
 
-export function getAcupunctureCorpusRecord(
+export async function getAcupunctureCorpusRecord(
   type: AcupunctureCorpusType,
   slug: string,
-): AcupunctureCorpusRecord | undefined {
-  return loadTypeRecords(type).find((record) => record.slug === slug);
+): Promise<AcupunctureCorpusRecord | undefined> {
+  const index = await loadSlugIndex(type);
+  return index.get(slug);
 }
 
+/**
+ * Static params for SSG — uses catalog.json (already bundled), not by-type bodies.
+ */
 export function getAllAcupunctureCorpusParams(): {
   type: AcupunctureCorpusType;
   slug: string;
 }[] {
-  const params: { type: AcupunctureCorpusType; slug: string }[] = [];
-  for (const type of acupunctureCorpusTypes) {
-    for (const record of getAcupunctureCorpusRecords(type)) {
-      params.push({ type, slug: record.slug });
-    }
-  }
-  return params;
+  return getAcupunctureCorpusEntries()
+    .filter((entry) => {
+      if (!isAcupunctureCorpusType(String(entry.type))) return false;
+      if (entry.publishable === false) return false;
+      return Boolean(entry.slug);
+    })
+    .map((entry) => ({
+      type: entry.type as AcupunctureCorpusType,
+      slug: entry.slug,
+    }));
 }
 
 export function getAcupunctureCorpusTypeLabel(type: string): string {

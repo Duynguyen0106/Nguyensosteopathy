@@ -1,16 +1,19 @@
 /**
  * Acupuncture education corpus (American Dragon ingest, owner-permitted).
  *
- * Catalog/index metadata is statically imported. Full record bodies live in
- * by-type JSON and are loaded via dynamic `import()` so Cloudflare Workers
- * (no source filesystem) can resolve them at request/build time. Do not use
- * `fs.readFileSync` for these files — it 404s individual reference pages on
- * Workers even when local `next build` succeeds.
+ * Catalog/index metadata is statically imported (safe for Workers).
+ * Full record bodies live in by-type JSON under public/corpus/by-type/ so
+ * Cloudflare can serve them via the ASSETS binding. Do not bundle those
+ * files into the Worker (exceeds size limits) and do not rely on
+ * fs.readFileSync alone at request time (Workers have no source disk).
  */
 
+import fs from "fs";
+import path from "path";
 import catalogData from "@/data/acupuncture-corpus/catalog.json";
 import corpusIndex from "@/data/acupuncture-corpus/index.json";
 import audit from "@/data/american-dragon/audit.json";
+import { site } from "@/lib/site";
 
 export type AcupunctureCorpusType =
   | "points"
@@ -111,28 +114,83 @@ const slugIndexCache = new Map<
   Map<string, AcupunctureCorpusRecord>
 >();
 
-async function importTypeFile(
+function typePublicPath(type: AcupunctureCorpusType) {
+  return `/corpus/by-type/${type}.json`;
+}
+
+function typeDiskCandidates(type: AcupunctureCorpusType): string[] {
+  const root = process.cwd();
+  return [
+    path.join(root, "public/corpus/by-type", `${type}.json`),
+    path.join(root, "src/data/acupuncture-corpus/by-type", `${type}.json`),
+  ];
+}
+
+function readTypeRecordsFromDisk(
   type: AcupunctureCorpusType,
-): Promise<ByTypeFile> {
-  const mod =
-    type === "points"
-      ? await import("@/data/acupuncture-corpus/by-type/points.json")
-      : type === "herbs"
-        ? await import("@/data/acupuncture-corpus/by-type/herbs.json")
-        : type === "formulas"
-          ? await import("@/data/acupuncture-corpus/by-type/formulas.json")
-          : await import("@/data/acupuncture-corpus/by-type/conditions.json");
-  // Turbopack/webpack may expose JSON on `default` or as the module namespace.
-  const payload = (mod as { default?: ByTypeFile }).default ?? mod;
-  return payload as ByTypeFile;
+): AcupunctureCorpusRecord[] | null {
+  for (const file of typeDiskCandidates(type)) {
+    try {
+      if (!fs.existsSync(file)) continue;
+      const parsed = JSON.parse(fs.readFileSync(file, "utf8")) as ByTypeFile;
+      return parsed.records ?? [];
+    } catch {
+      // Workers / missing fs — fall through to ASSETS fetch.
+    }
+  }
+  return null;
+}
+
+async function readTypeRecordsFromAssets(
+  type: AcupunctureCorpusType,
+): Promise<AcupunctureCorpusRecord[] | null> {
+  const assetPath = typePublicPath(type);
+
+  try {
+    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
+    const { env } = await getCloudflareContext({ async: true });
+    if (env.ASSETS) {
+      const res = await env.ASSETS.fetch(
+        new Request(`https://assets.local${assetPath}`),
+      );
+      if (res.ok) {
+        const parsed = (await res.json()) as ByTypeFile;
+        return parsed.records ?? [];
+      }
+    }
+  } catch {
+    // Not running inside a Cloudflare request context (e.g. unit tests).
+  }
+
+  try {
+    const res = await fetch(`${site.websiteUrl}${assetPath}`, {
+      // Corpus JSON is versioned by deploy; allow edge cache.
+      next: { revalidate: 86400 },
+    } as RequestInit);
+    if (res.ok) {
+      const parsed = (await res.json()) as ByTypeFile;
+      return parsed.records ?? [];
+    }
+  } catch {
+    // Offline / build without network.
+  }
+
+  return null;
 }
 
 async function loadTypeRecords(
   type: AcupunctureCorpusType,
 ): Promise<AcupunctureCorpusRecord[]> {
   if (typeCache.has(type)) return typeCache.get(type)!;
-  const parsed = await importTypeFile(type);
-  const records = parsed.records ?? [];
+
+  const fromDisk = readTypeRecordsFromDisk(type);
+  if (fromDisk) {
+    typeCache.set(type, fromDisk);
+    return fromDisk;
+  }
+
+  const fromAssets = await readTypeRecordsFromAssets(type);
+  const records = fromAssets ?? [];
   typeCache.set(type, records);
   return records;
 }

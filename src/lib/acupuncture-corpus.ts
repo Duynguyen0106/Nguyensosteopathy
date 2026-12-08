@@ -131,8 +131,10 @@ function readTypeRecordsFromDisk(
 ): AcupunctureCorpusRecord[] | null {
   for (const file of typeDiskCandidates(type)) {
     try {
-      if (!fs.existsSync(file)) continue;
-      const parsed = JSON.parse(fs.readFileSync(file, "utf8")) as ByTypeFile;
+      if (!fs.existsSync(/*turbopackIgnore: true*/ file)) continue;
+      const parsed = JSON.parse(
+        fs.readFileSync(/*turbopackIgnore: true*/ file, "utf8"),
+      ) as ByTypeFile;
       return parsed.records ?? [];
     } catch {
       // Workers / missing fs — fall through to ASSETS fetch.

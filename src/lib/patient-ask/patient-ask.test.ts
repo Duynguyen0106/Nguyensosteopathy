@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import {
+  DEFAULT_WORKERS_AI_MODEL,
+  extractAiText,
+  resolveWorkersAiModel,
+} from "@/lib/patient-ask/llm";
 import { matchLocalAnswer } from "@/lib/patient-ask/local-answers";
 import {
   checkMessagesSafety,
@@ -153,5 +158,30 @@ describe("typewriter pacing", () => {
   it("stops following the transcript after the patient scrolls up", () => {
     assert.equal(shouldStickToBottom(200, 80, 280), true);
     assert.equal(shouldStickToBottom(0, 80, 280), false);
+  });
+});
+
+describe("Workers AI response parsing", () => {
+  it("defaults to llama 3.3 70b fp8-fast", () => {
+    assert.equal(resolveWorkersAiModel(), DEFAULT_WORKERS_AI_MODEL);
+    assert.match(DEFAULT_WORKERS_AI_MODEL, /@cf\/meta\/llama-3\.3-70b/);
+  });
+
+  it("reads OpenAI-shaped Workers AI chat completions", () => {
+    assert.equal(
+      extractAiText({
+        choices: [{ message: { content: "  Clinic hours are Mon–Sun.  " } }],
+      }),
+      "Clinic hours are Mon–Sun.",
+    );
+  });
+
+  it("reads legacy { response } payloads", () => {
+    assert.equal(extractAiText({ response: "Hello from Workers AI" }), "Hello from Workers AI");
+  });
+
+  it("returns null for empty payloads", () => {
+    assert.equal(extractAiText({ choices: [{ message: { content: "  " } }] }), null);
+    assert.equal(extractAiText(null), null);
   });
 });

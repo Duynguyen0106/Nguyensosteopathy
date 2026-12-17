@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import {
+  DEFAULT_WORKERS_AI_MODEL,
+  extractAiText,
+  resolveWorkersAiModel,
+} from "@/lib/patient-ask/llm";
 import { matchLocalAnswer } from "@/lib/patient-ask/local-answers";
 import {
   checkMessagesSafety,
@@ -103,5 +108,30 @@ describe("filterModelAnswer", () => {
     assert.equal(filtered.handoff, "book");
     assert.doesNotMatch(filtered.answer, /HANDOFF/);
     assert.match(filtered.answer, /not a diagnosis/i);
+  });
+});
+
+describe("Workers AI response parsing", () => {
+  it("defaults to llama 3.3 70b fp8-fast", () => {
+    assert.equal(resolveWorkersAiModel(), DEFAULT_WORKERS_AI_MODEL);
+    assert.match(DEFAULT_WORKERS_AI_MODEL, /@cf\/meta\/llama-3\.3-70b/);
+  });
+
+  it("reads OpenAI-shaped Workers AI chat completions", () => {
+    assert.equal(
+      extractAiText({
+        choices: [{ message: { content: "  Clinic hours are Mon–Sun.  " } }],
+      }),
+      "Clinic hours are Mon–Sun.",
+    );
+  });
+
+  it("reads legacy { response } payloads", () => {
+    assert.equal(extractAiText({ response: "Hello from Workers AI" }), "Hello from Workers AI");
+  });
+
+  it("returns null for empty payloads", () => {
+    assert.equal(extractAiText({ choices: [{ message: { content: "  " } }] }), null);
+    assert.equal(extractAiText(null), null);
   });
 });

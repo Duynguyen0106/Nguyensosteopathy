@@ -9,8 +9,11 @@ import {
 import {
   MIN_THINKING_MS,
   URGENT_THINKING_MS,
+  initialRevealCount,
   nextRevealIndex,
+  remainingThinkingMs,
   revealCountAt,
+  shouldStickToBottom,
   typewriterDurationMs,
 } from "@/lib/patient-ask/typewriter";
 
@@ -114,22 +117,41 @@ describe("filterModelAnswer", () => {
 });
 
 describe("typewriter pacing", () => {
-  it("keeps a minimum thinking pause for fast local answers", () => {
+  it("only waits for the unused part of the thinking window", () => {
+    assert.equal(remainingThinkingMs(1_000, 1_100, false), 600);
+    assert.equal(remainingThinkingMs(1_000, 2_000, false), 0);
+    assert.equal(remainingThinkingMs(1_000, 1_050, true), 0);
     assert.ok(MIN_THINKING_MS >= 600);
-    assert.ok(URGENT_THINKING_MS < MIN_THINKING_MS);
+    assert.equal(URGENT_THINKING_MS, 0);
   });
 
   it("caps long answers so typing does not drag", () => {
     assert.ok(typewriterDurationMs(40) >= 1_100);
     assert.ok(typewriterDurationMs(800) <= 4_200);
-    assert.ok(typewriterDurationMs(800, true) <= 1_600);
   });
 
-  it("reveals whole words, including Vietnamese", () => {
+  it("reveals whole words and keeps prices together", () => {
     const text = "Phí khám đầu là £75.";
     const first = nextRevealIndex(text, 0);
     assert.equal(text.slice(0, first), "Phí ");
-    assert.equal(revealCountAt(text, 0, 2_000), 0);
+    assert.equal(initialRevealCount(text), first);
+    assert.equal(revealCountAt(text, 0, 2_000), first);
     assert.equal(revealCountAt(text, 2_000, 2_000), text.length);
+
+    const priced = "Treatment (60 mins): £75";
+    let index = 0;
+    const chunks: string[] = [];
+    while (index < priced.length) {
+      const next = nextRevealIndex(priced, index);
+      chunks.push(priced.slice(index, next));
+      index = next;
+    }
+    assert.ok(chunks.includes("£75"));
+    assert.equal(chunks.some((chunk) => chunk.includes("£") && !chunk.includes("75")), false);
+  });
+
+  it("stops following the transcript after the patient scrolls up", () => {
+    assert.equal(shouldStickToBottom(200, 80, 280), true);
+    assert.equal(shouldStickToBottom(0, 80, 280), false);
   });
 });

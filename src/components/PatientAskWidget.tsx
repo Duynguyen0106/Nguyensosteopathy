@@ -13,9 +13,11 @@ import {
 import { bookHref, viBookHref } from "@/lib/seo-strategy";
 import { site } from "@/lib/site";
 import {
-  MIN_THINKING_MS,
-  URGENT_THINKING_MS,
+  clockMs,
+  initialRevealCount,
+  remainingThinkingMs,
   revealCountAt,
+  shouldStickToBottom,
   typewriterDurationMs,
 } from "@/lib/patient-ask/typewriter";
 
@@ -117,6 +119,9 @@ export function PatientAskWidget() {
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const launcherRef = useRef<HTMLButtonElement | null>(null);
   const skipRevealRef = useRef(false);
+  const revealSettledRef = useRef(false);
+  const stickToBottomRef = useRef(true);
+  const askStartedAtRef = useRef(0);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [turns, setTurns] = useState<ChatTurn[]>([]);
@@ -165,7 +170,7 @@ export function PatientAskWidget() {
   }, [open]);
 
   useEffect(() => {
-    if (!open || !listRef.current) return;
+    if (!open || !listRef.current || !stickToBottomRef.current) return;
     listRef.current.scrollTop = listRef.current.scrollHeight;
   }, [open, turns, pending, error, reveal?.count]);
 
@@ -186,25 +191,27 @@ export function PatientAskWidget() {
     if (!reveal) return;
 
     const full = reveal.full;
-    const urgent = reveal.handoff === "urgent";
     skipRevealRef.current = false;
+    revealSettledRef.current = false;
 
-    const duration = typewriterDurationMs(full.length, urgent);
-    const started = performance.now();
+    const duration = typewriterDurationMs(full.length);
+    const started = clockMs();
     let frame = 0;
 
     const finish = () => {
+      if (revealSettledRef.current) return;
+      revealSettledRef.current = true;
       setTurns((prev) => [...prev, { role: "assistant", content: full }]);
       if (reveal.handoff) setHandoff(reveal.handoff);
       setReveal(null);
     };
 
-    const tick = (now: number) => {
+    const tick = () => {
       if (skipRevealRef.current) {
         finish();
         return;
       }
-      const count = revealCountAt(full, now - started, duration);
+      const count = revealCountAt(full, clockMs() - started, duration);
       if (count >= full.length) {
         finish();
         return;
@@ -222,8 +229,22 @@ export function PatientAskWidget() {
   if (shouldHide(pathname)) return null;
 
   function skipReveal() {
-    if (!reveal) return;
+    if (!reveal || revealSettledRef.current) return;
     skipRevealRef.current = true;
+    revealSettledRef.current = true;
+    setTurns((prev) => [...prev, { role: "assistant", content: reveal.full }]);
+    if (reveal.handoff) setHandoff(reveal.handoff);
+    setReveal(null);
+  }
+
+  function onListScroll() {
+    const list = listRef.current;
+    if (!list) return;
+    stickToBottomRef.current = shouldStickToBottom(
+      list.scrollTop,
+      list.clientHeight,
+      list.scrollHeight,
+    );
   }
 
   async function sendMessage(text: string) {
@@ -237,6 +258,8 @@ export function PatientAskWidget() {
     setHandoff(undefined);
     setReveal(null);
     setPending(true);
+    stickToBottomRef.current = true;
+    askStartedAtRef.current = clockMs();
 
     try {
       const response = await fetch("/api/ask", {
@@ -284,13 +307,20 @@ export function PatientAskWidget() {
             : "Sorry — I could not answer that. Try WhatsApp or phone."),
       );
       const urgent = data.handoff === "urgent";
-      await sleep(urgent ? URGENT_THINKING_MS : MIN_THINKING_MS);
+      await sleep(
+        remainingThinkingMs(askStartedAtRef.current, clockMs(), urgent),
+      );
 
-      if (prefersReducedMotion() || answer.length === 0) {
+      // Urgent guidance and the 999 action must appear together, immediately.
+      if (urgent || prefersReducedMotion() || answer.length === 0) {
         setTurns((prev) => [...prev, { role: "assistant", content: answer }]);
         if (data.handoff) setHandoff(data.handoff);
       } else {
-        setReveal({ full: answer, count: 0, handoff: data.handoff });
+        setReveal({
+          full: answer,
+          count: initialRevealCount(answer),
+          handoff: data.handoff,
+        });
       }
     } catch (err) {
       setError(
@@ -368,6 +398,7 @@ export function PatientAskWidget() {
           <div
             ref={listRef}
             className="flex max-h-[min(52vh,22rem)] flex-col gap-3 overflow-y-auto px-4 py-3"
+            onScroll={onListScroll}
           >
             {turns.length === 0 ? (
               <div className="space-y-2">
@@ -523,7 +554,7 @@ export function PatientAskWidget() {
                 onKeyDown={onComposerKeyDown}
                 placeholder={placeholder}
                 className="min-h-[2.75rem] flex-1 resize-none rounded-xl border border-line bg-cream-mist px-3 py-2 text-sm text-ink placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-                disabled={busy}
+                disabled={pending}
               />
               <button
                 type="submit"

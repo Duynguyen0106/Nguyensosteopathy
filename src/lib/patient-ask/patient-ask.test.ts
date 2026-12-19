@@ -6,6 +6,13 @@ import {
   checkPatientAskSafety,
   filterModelAnswer,
 } from "@/lib/patient-ask/safety";
+import {
+  MIN_THINKING_MS,
+  URGENT_THINKING_MS,
+  nextRevealIndex,
+  revealCountAt,
+  typewriterDurationMs,
+} from "@/lib/patient-ask/typewriter";
 
 describe("checkPatientAskSafety", () => {
   const hits = [
@@ -103,5 +110,26 @@ describe("filterModelAnswer", () => {
     assert.equal(filtered.handoff, "book");
     assert.doesNotMatch(filtered.answer, /HANDOFF/);
     assert.match(filtered.answer, /not a diagnosis/i);
+  });
+});
+
+describe("typewriter pacing", () => {
+  it("keeps a minimum thinking pause for fast local answers", () => {
+    assert.ok(MIN_THINKING_MS >= 600);
+    assert.ok(URGENT_THINKING_MS < MIN_THINKING_MS);
+  });
+
+  it("caps long answers so typing does not drag", () => {
+    assert.ok(typewriterDurationMs(40) >= 1_100);
+    assert.ok(typewriterDurationMs(800) <= 4_200);
+    assert.ok(typewriterDurationMs(800, true) <= 1_600);
+  });
+
+  it("reveals whole words, including Vietnamese", () => {
+    const text = "Phí khám đầu là £75.";
+    const first = nextRevealIndex(text, 0);
+    assert.equal(text.slice(0, first), "Phí ");
+    assert.equal(revealCountAt(text, 0, 2_000), 0);
+    assert.equal(revealCountAt(text, 2_000, 2_000), text.length);
   });
 });

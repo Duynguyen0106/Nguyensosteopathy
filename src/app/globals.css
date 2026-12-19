@@ -246,6 +246,73 @@ select:focus-visible {
   overflow: hidden;
 }
 
+.ask-thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  min-height: 1.15rem;
+  padding: 0.1rem 0;
+}
+
+.ask-thinking-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--teal);
+  opacity: 0.55;
+  animation: ask-thinking-bounce 1s ease-in-out infinite;
+}
+
+.ask-thinking-dot:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+.ask-thinking-dot:nth-child(3) {
+  animation-delay: 0.28s;
+}
+
+@keyframes ask-thinking-bounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  40% {
+    transform: translateY(-0.22rem);
+    opacity: 1;
+  }
+}
+
+.ask-caret {
+  display: inline-block;
+  width: 0.09rem;
+  height: 0.95em;
+  margin-left: 0.08rem;
+  background: var(--teal);
+  vertical-align: -0.12em;
+  animation: ask-caret-blink 0.9s steps(1) infinite;
+}
+
+@keyframes ask-caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.ask-reply-in {
+  animation: ask-reply-in 0.28s ease both;
+}
+
+@keyframes ask-reply-in {
+  from {
+    transform: translateY(6px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -262,9 +329,20 @@ select:focus-visible {
   .opening-hero-delay-1,
   .opening-hero-delay-2,
   .opening-hero-delay-3,
-  .animate-pulse {
+  .animate-pulse,
+  .ask-thinking-dot,
+  .ask-caret,
+  .ask-reply-in {
     animation: none !important;
     transition: none !important;
+  }
+
+  .ask-thinking-dot {
+    opacity: 0.7;
+  }
+
+  .ask-caret {
+    opacity: 0;
   }
 
   .service-tile:hover,

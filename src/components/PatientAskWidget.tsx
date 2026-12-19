@@ -12,6 +12,12 @@ import {
 } from "react";
 import { bookHref, viBookHref } from "@/lib/seo-strategy";
 import { site } from "@/lib/site";
+import {
+  MIN_THINKING_MS,
+  URGENT_THINKING_MS,
+  revealCountAt,
+  typewriterDurationMs,
+} from "@/lib/patient-ask/typewriter";
 
 type Role = "user" | "assistant";
 
@@ -25,6 +31,12 @@ type AskResponse = {
   handoff?: "whatsapp" | "phone" | "book" | "urgent";
   error?: string;
   retryAfterSec?: number;
+};
+
+type RevealState = {
+  full: string;
+  count: number;
+  handoff?: AskResponse["handoff"];
 };
 
 const AUTO_OPEN_KEY = "nguyens-ask-auto-opened";
@@ -65,6 +77,18 @@ function formatAnswer(text: string) {
   return text.replaceAll(site.websiteUrl, "");
 }
 
+function prefersReducedMotion(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function sleep(ms: number): Promise<void> {
+  if (ms <= 0) return Promise.resolve();
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, ms);
+  });
+}
+
 function renderAnswer(text: string) {
   const parts = text.split(/(\/[a-z0-9][\w-]*(?:\/[\w-]*)*)/g);
   return parts.map((part, index) => {
@@ -92,14 +116,17 @@ export function PatientAskWidget() {
   const listRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const launcherRef = useRef<HTMLButtonElement | null>(null);
+  const skipRevealRef = useRef(false);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [handoff, setHandoff] = useState<AskResponse["handoff"]>();
   const [pending, setPending] = useState(false);
+  const [reveal, setReveal] = useState<RevealState | null>(null);
   const honeypotRef = useRef("");
 
+  const busy = pending || reveal !== null;
   const suggestions = isVi ? SUGGESTIONS_VI : SUGGESTIONS_EN;
   const title = isVi ? "Hỏi phòng khám" : "Ask the clinic";
   const subtitle = isVi
@@ -113,6 +140,8 @@ export function PatientAskWidget() {
     : "Ask about fees, hours, booking…";
   const hideLabel = isVi ? "Ẩn hỏi đáp" : "Hide ask";
   const openLabel = isVi ? "Hỏi phòng khám" : "Ask the clinic";
+  const thinkingLabel = isVi ? "Đang suy nghĩ…" : "Thinking…";
+  const showAllLabel = isVi ? "Hiện đủ câu trả lời" : "Show full answer";
 
   useEffect(() => {
     if (shouldHide(pathname)) {
@@ -138,7 +167,7 @@ export function PatientAskWidget() {
   useEffect(() => {
     if (!open || !listRef.current) return;
     listRef.current.scrollTop = listRef.current.scrollHeight;
-  }, [open, turns, pending, error]);
+  }, [open, turns, pending, error, reveal?.count]);
 
   useEffect(() => {
     if (!open) return;
@@ -153,17 +182,60 @@ export function PatientAskWidget() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
+  useEffect(() => {
+    if (!reveal) return;
+
+    const full = reveal.full;
+    const urgent = reveal.handoff === "urgent";
+    skipRevealRef.current = false;
+
+    const duration = typewriterDurationMs(full.length, urgent);
+    const started = performance.now();
+    let frame = 0;
+
+    const finish = () => {
+      setTurns((prev) => [...prev, { role: "assistant", content: full }]);
+      if (reveal.handoff) setHandoff(reveal.handoff);
+      setReveal(null);
+    };
+
+    const tick = (now: number) => {
+      if (skipRevealRef.current) {
+        finish();
+        return;
+      }
+      const count = revealCountAt(full, now - started, duration);
+      if (count >= full.length) {
+        finish();
+        return;
+      }
+      setReveal((prev) => (prev ? { ...prev, count } : prev));
+      frame = window.requestAnimationFrame(tick);
+    };
+
+    frame = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frame);
+    // Restart only when a new answer begins revealing.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reveal?.full, reveal?.handoff]);
+
   if (shouldHide(pathname)) return null;
+
+  function skipReveal() {
+    if (!reveal) return;
+    skipRevealRef.current = true;
+  }
 
   async function sendMessage(text: string) {
     const content = text.trim();
-    if (!content || pending) return;
+    if (!content || busy) return;
 
     const nextTurns: ChatTurn[] = [...turns, { role: "user", content }];
     setTurns(nextTurns);
     setDraft("");
     setError(null);
     setHandoff(undefined);
+    setReveal(null);
     setPending(true);
 
     try {
@@ -205,16 +277,21 @@ export function PatientAskWidget() {
               : "Could not reach the clinic assistant"),
         );
       }
-      const answer =
+      const answer = formatAnswer(
         data.answer?.trim() ||
-        (isVi
-          ? "Xin lỗi — chưa trả lời được. Hãy dùng WhatsApp hoặc gọi điện."
-          : "Sorry — I could not answer that. Try WhatsApp or phone.");
-      setTurns((prev) => [
-        ...prev,
-        { role: "assistant", content: formatAnswer(answer) },
-      ]);
-      if (data.handoff) setHandoff(data.handoff);
+          (isVi
+            ? "Xin lỗi — chưa trả lời được. Hãy dùng WhatsApp hoặc gọi điện."
+            : "Sorry — I could not answer that. Try WhatsApp or phone."),
+      );
+      const urgent = data.handoff === "urgent";
+      await sleep(urgent ? URGENT_THINKING_MS : MIN_THINKING_MS);
+
+      if (prefersReducedMotion() || answer.length === 0) {
+        setTurns((prev) => [...prev, { role: "assistant", content: answer }]);
+        if (data.handoff) setHandoff(data.handoff);
+      } else {
+        setReveal({ full: answer, count: 0, handoff: data.handoff });
+      }
     } catch (err) {
       setError(
         err instanceof Error
@@ -241,6 +318,7 @@ export function PatientAskWidget() {
   }
 
   const bookPath = isVi ? viBookHref("ask") : bookHref("ask");
+  const showTypingBubble = reveal !== null;
 
   return (
     <div
@@ -258,7 +336,7 @@ export function PatientAskWidget() {
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          aria-busy={pending}
+          aria-busy={busy}
           className="pointer-events-auto flex w-[min(100vw-2rem,22.5rem)] flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-xl shadow-navy/15"
         >
           <div className="relative overflow-hidden bg-gradient-to-br from-navy via-navy to-teal px-4 py-3 text-white">
@@ -305,7 +383,7 @@ export function PatientAskWidget() {
                       type="button"
                       className="rounded-xl border border-line bg-cream-mist px-3 py-2 text-left text-sm text-navy transition hover:border-teal hover:text-teal"
                       onClick={() => void sendMessage(prompt)}
-                      disabled={pending}
+                      disabled={busy}
                     >
                       {prompt}
                     </button>
@@ -320,7 +398,7 @@ export function PatientAskWidget() {
                     className={
                       turn.role === "user"
                         ? "ml-6 rounded-2xl rounded-br-md bg-teal px-3 py-2 text-sm text-white"
-                        : "mr-4 rounded-2xl rounded-bl-md border border-line bg-cream-mist px-3 py-2 text-sm whitespace-pre-wrap text-ink"
+                        : "ask-reply-in mr-4 rounded-2xl rounded-bl-md border border-line bg-cream-mist px-3 py-2 text-sm whitespace-pre-wrap text-ink"
                     }
                   >
                     {turn.role === "assistant"
@@ -332,10 +410,39 @@ export function PatientAskWidget() {
             )}
 
             {pending ? (
-              <p className="text-xs text-muted" role="status">
-                {isVi ? "Đang suy nghĩ…" : "Thinking…"}
-              </p>
+              <div
+                className="ask-reply-in mr-4 rounded-2xl rounded-bl-md border border-line bg-cream-mist px-3 py-2"
+                role="status"
+                aria-live="polite"
+              >
+                <span className="flex items-center gap-2 text-sm text-muted">
+                  <span>{thinkingLabel}</span>
+                  <span className="ask-thinking" aria-hidden={true}>
+                    <span className="ask-thinking-dot" />
+                    <span className="ask-thinking-dot" />
+                    <span className="ask-thinking-dot" />
+                  </span>
+                </span>
+              </div>
             ) : null}
+
+            {showTypingBubble && reveal ? (
+              <div className="ask-reply-in mr-4 rounded-2xl rounded-bl-md border border-line bg-cream-mist px-3 py-2 text-sm whitespace-pre-wrap text-ink">
+                <span className="sr-only">{reveal.full}</span>
+                <span aria-hidden={true}>
+                  {reveal.full.slice(0, reveal.count)}
+                  <span className="ask-caret" />
+                </span>
+                <button
+                  type="button"
+                  className="mt-2 block text-xs font-semibold text-teal underline-offset-2 hover:underline"
+                  onClick={skipReveal}
+                >
+                  {showAllLabel}
+                </button>
+              </div>
+            ) : null}
+
             {error ? (
               <p className="text-xs text-red-700" role="alert">
                 {error}
@@ -400,7 +507,7 @@ export function PatientAskWidget() {
               autoComplete="off"
               aria-hidden={true}
               className="absolute -left-[9999px] h-px w-px opacity-0"
-              value={honeypotRef.current}
+              defaultValue=""
               onChange={(event) => {
                 honeypotRef.current = event.target.value;
               }}
@@ -416,11 +523,11 @@ export function PatientAskWidget() {
                 onKeyDown={onComposerKeyDown}
                 placeholder={placeholder}
                 className="min-h-[2.75rem] flex-1 resize-none rounded-xl border border-line bg-cream-mist px-3 py-2 text-sm text-ink placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-                disabled={pending}
+                disabled={busy}
               />
               <button
                 type="submit"
-                disabled={pending || !draft.trim()}
+                disabled={busy || !draft.trim()}
                 className="inline-flex min-h-11 items-center justify-center rounded-xl bg-teal px-4 text-sm font-semibold text-white shadow-md shadow-teal/25 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isVi ? "Gửi" : "Send"}

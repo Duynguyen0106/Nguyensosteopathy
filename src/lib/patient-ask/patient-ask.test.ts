@@ -1,11 +1,26 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import {
+  DEFAULT_WORKERS_AI_MODEL,
+  extractAiText,
+  resolveWorkersAiModel,
+} from "@/lib/patient-ask/llm";
 import { matchLocalAnswer } from "@/lib/patient-ask/local-answers";
 import {
   checkMessagesSafety,
   checkPatientAskSafety,
   filterModelAnswer,
 } from "@/lib/patient-ask/safety";
+import {
+  MIN_THINKING_MS,
+  URGENT_THINKING_MS,
+  initialRevealCount,
+  nextRevealIndex,
+  remainingThinkingMs,
+  revealCountAt,
+  shouldStickToBottom,
+  typewriterDurationMs,
+} from "@/lib/patient-ask/typewriter";
 
 describe("checkPatientAskSafety", () => {
   const hits = [
@@ -103,5 +118,70 @@ describe("filterModelAnswer", () => {
     assert.equal(filtered.handoff, "book");
     assert.doesNotMatch(filtered.answer, /HANDOFF/);
     assert.match(filtered.answer, /not a diagnosis/i);
+  });
+});
+
+describe("typewriter pacing", () => {
+  it("only waits for the unused part of the thinking window", () => {
+    assert.equal(remainingThinkingMs(1_000, 1_100, false), 600);
+    assert.equal(remainingThinkingMs(1_000, 2_000, false), 0);
+    assert.equal(remainingThinkingMs(1_000, 1_050, true), 0);
+    assert.ok(MIN_THINKING_MS >= 600);
+    assert.equal(URGENT_THINKING_MS, 0);
+  });
+
+  it("caps long answers so typing does not drag", () => {
+    assert.ok(typewriterDurationMs(40) >= 1_100);
+    assert.ok(typewriterDurationMs(800) <= 4_200);
+  });
+
+  it("reveals whole words and keeps prices together", () => {
+    const text = "Phí khám đầu là £75.";
+    const first = nextRevealIndex(text, 0);
+    assert.equal(text.slice(0, first), "Phí ");
+    assert.equal(initialRevealCount(text), first);
+    assert.equal(revealCountAt(text, 0, 2_000), first);
+    assert.equal(revealCountAt(text, 2_000, 2_000), text.length);
+
+    const priced = "Treatment (60 mins): £75";
+    let index = 0;
+    const chunks: string[] = [];
+    while (index < priced.length) {
+      const next = nextRevealIndex(priced, index);
+      chunks.push(priced.slice(index, next));
+      index = next;
+    }
+    assert.ok(chunks.includes("£75"));
+    assert.equal(chunks.some((chunk) => chunk.includes("£") && !chunk.includes("75")), false);
+  });
+
+  it("stops following the transcript after the patient scrolls up", () => {
+    assert.equal(shouldStickToBottom(200, 80, 280), true);
+    assert.equal(shouldStickToBottom(0, 80, 280), false);
+  });
+});
+
+describe("Workers AI response parsing", () => {
+  it("defaults to llama 3.3 70b fp8-fast", () => {
+    assert.equal(resolveWorkersAiModel(), DEFAULT_WORKERS_AI_MODEL);
+    assert.match(DEFAULT_WORKERS_AI_MODEL, /@cf\/meta\/llama-3\.3-70b/);
+  });
+
+  it("reads OpenAI-shaped Workers AI chat completions", () => {
+    assert.equal(
+      extractAiText({
+        choices: [{ message: { content: "  Clinic hours are Mon–Sun.  " } }],
+      }),
+      "Clinic hours are Mon–Sun.",
+    );
+  });
+
+  it("reads legacy { response } payloads", () => {
+    assert.equal(extractAiText({ response: "Hello from Workers AI" }), "Hello from Workers AI");
+  });
+
+  it("returns null for empty payloads", () => {
+    assert.equal(extractAiText({ choices: [{ message: { content: "  " } }] }), null);
+    assert.equal(extractAiText(null), null);
   });
 });

@@ -5,7 +5,10 @@ import {
   takeRateToken,
   tooManyRequestsJson,
 } from "@/lib/anti-scrape";
-import { completeChat, resolveAiConfig } from "@/lib/patient-ask/llm";
+import {
+  completePatientAsk,
+  hasAiBackend,
+} from "@/lib/patient-ask/llm";
 import { matchLocalAnswer } from "@/lib/patient-ask/local-answers";
 import {
   FALLBACK_NO_KEY_ANSWER,
@@ -166,8 +169,7 @@ export async function POST(request: Request) {
     });
   }
 
-  const config = resolveAiConfig();
-  if (!config) {
+  if (!(await hasAiBackend())) {
     return NextResponse.json({
       answer: FALLBACK_NO_KEY_ANSWER,
       handoff: "whatsapp" as PatientAskHandoff,
@@ -180,7 +182,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const raw = await completeChat(config, llmMessages);
+    const raw = await completePatientAsk(llmMessages);
     const filtered = filterModelAnswer(raw);
     return NextResponse.json({
       answer: filtered.answer,
